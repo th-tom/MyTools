@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light">
-  <meta name="description" content="Classo 是一个轻量、简洁的 UML 绘图工具，支持类图（类、接口、抽象类、枚举及继承、实现、聚合、组合与依赖关系）与时序图（参与者、消息、生命线与激活条）。">
-  <title>Classo · UML 绘图工具</title>
+  <meta name="description" content="Classo 是一个轻量、简洁的绘图工具，支持类图（类、接口、抽象类、枚举及继承、实现、聚合、组合与依赖关系）、时序图（参与者、消息、生命线与激活条）与架构图（服务、组件、数据库、缓存、消息队列、外部系统和分组容器）。">
+  <title>Classo · UML 与架构图工具</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -43,6 +43,16 @@
               <path d="m15.2 10 3 2.5-3 2.5"></path>
             </svg>
             <span>时序图</span>
+          </button>
+          <button class="mode-tab" type="button" role="tab" data-mode="architecture" aria-selected="false" title="架构图">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3.5" width="18" height="5" rx="1.5"></rect>
+              <rect x="3" y="11.5" width="10" height="5" rx="1.5"></rect>
+              <rect x="15.5" y="11.5" width="5.5" height="5" rx="1.5"></rect>
+              <path d="M8 19h10"></path>
+              <path d="M18 16.5V19"></path>
+            </svg>
+            <span>架构图</span>
           </button>
         </div>
       </div>
@@ -236,6 +246,96 @@
               <path d="M12 5v14M5 12h14"></path>
             </svg>
             <span>新建参与者</span>
+          </button>
+        </div>
+
+        <div class="topbar-group" id="archControls" hidden>
+          <div class="save-state" id="archSaveState" title="所有更改都会自动保存在当前浏览器">
+            <span class="save-dot"></span>
+            <span id="archSaveText">已保存</span>
+          </div>
+          <div class="v-divider"></div>
+          <button class="icon-btn" id="archUndoBtn" type="button" title="撤销 (Ctrl/⌘ Z)" aria-label="撤销" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9.5 14 4 9l5.5-5"></path>
+              <path d="M4 9h9.5a5.75 5.75 0 1 1 0 11.5H10"></path>
+            </svg>
+          </button>
+          <button class="icon-btn" id="archRedoBtn" type="button" title="重做 (Ctrl/⌘ Shift Z)" aria-label="重做" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m14.5 14 5.5-5-5.5-5"></path>
+              <path d="M20 9H10.5a5.75 5.75 0 1 0 0 11.5H14"></path>
+            </svg>
+          </button>
+          <div class="v-divider"></div>
+
+          <div class="menu-wrap" id="archMenuWrap">
+            <button class="btn ghost" id="archFileMenuBtn" type="button" aria-haspopup="menu" aria-expanded="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3.5 7.5V6a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V7.5z"></path>
+              </svg>
+              <span>文件</span>
+              <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m7 10 5 5 5-5"></path>
+              </svg>
+            </button>
+            <div class="menu" id="archFileMenu" role="menu" hidden>
+              <button class="menu-item" type="button" role="menuitem" data-action="export-png">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="16" rx="2.5"></rect>
+                  <circle cx="8.5" cy="9.5" r="1.4"></circle>
+                  <path d="m3.5 16.5 5-5 4 4 3-3 5.5 5.5"></path>
+                </svg>
+                <span>导出 PNG</span>
+                <span class="shortcut">2×</span>
+              </button>
+              <button class="menu-item" type="button" role="menuitem" data-action="export-svg">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 19 19 5"></path>
+                  <circle cx="5" cy="19" r="2"></circle>
+                  <circle cx="19" cy="5" r="2"></circle>
+                </svg>
+                <span>导出 SVG</span>
+                <span class="shortcut">矢量</span>
+              </button>
+              <button class="menu-item" type="button" role="menuitem" data-action="export-json">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M8 4H6.5A2.5 2.5 0 0 0 4 6.5v3L2 12l2 2.5v3A2.5 2.5 0 0 0 6.5 20H8M16 4h1.5A2.5 2.5 0 0 1 20 6.5v3l2 2.5-2 2.5v3a2.5 2.5 0 0 1-2.5 2.5H16"></path>
+                </svg>
+                <span>导出 JSON</span>
+                <span class="shortcut">.json</span>
+              </button>
+              <div class="menu-sep"></div>
+              <button class="menu-item" type="button" role="menuitem" data-action="import">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3v12m0 0 4-4m-4 4-4-4"></path>
+                  <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path>
+                </svg>
+                <span>导入 JSON</span>
+              </button>
+              <button class="menu-item" type="button" role="menuitem" data-action="load-sample">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m12 3 1.7 4.6L18.5 9.3l-4.8 1.7L12 15.6l-1.7-4.6-4.8-1.7 4.8-1.7L12 3z"></path>
+                  <path d="m18.5 15.5.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2z"></path>
+                </svg>
+                <span>加载示例</span>
+              </button>
+              <div class="menu-sep"></div>
+              <button class="menu-item danger" type="button" role="menuitem" data-action="clear">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m2 0v12a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V7"></path>
+                  <path d="M10 11v5M14 11v5"></path>
+                </svg>
+                <span>清空画布</span>
+              </button>
+            </div>
+          </div>
+
+          <button class="btn primary" id="addArchNodeBtn" type="button" title="新建元素 (C)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <path d="M12 5v14M5 12h14"></path>
+            </svg>
+            <span>新建元素</span>
           </button>
         </div>
       </div>
@@ -439,11 +539,117 @@
           <button id="seqToastAction" type="button" hidden></button>
         </div>
       </main>
+
+      <main class="workspace is-inactive" id="architectureWorkspace" aria-hidden="true">
+        <div class="canvas arch-canvas" id="archCanvas">
+          <div class="arch-group-pan" id="archGroupPan">
+            <div class="arch-group-layer" id="archGroupLayer"></div>
+          </div>
+          <svg class="edge-svg arch-edge-svg" id="archEdgeSvg" aria-hidden="true">
+            <defs>
+              <marker id="arch-mk-filled" markerWidth="16" markerHeight="16" refX="13.5" refY="8" orient="auto" markerUnits="userSpaceOnUse">
+                <path d="M2 3 13.5 8 2 13Z" fill="#7C8A9E" stroke="#7C8A9E" stroke-width="1.2" stroke-linejoin="round"></path>
+              </marker>
+              <marker id="arch-mk-filled-sel" markerWidth="16" markerHeight="16" refX="13.5" refY="8" orient="auto" markerUnits="userSpaceOnUse">
+                <path d="M2 3 13.5 8 2 13Z" fill="#4F46E5" stroke="#4F46E5" stroke-width="1.2" stroke-linejoin="round"></path>
+              </marker>
+              <marker id="arch-mk-open" markerWidth="16" markerHeight="16" refX="13.5" refY="8" orient="auto" markerUnits="userSpaceOnUse">
+                <path d="M2.5 3 13.5 8 2.5 13" fill="none" stroke="#7C8A9E" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+              </marker>
+              <marker id="arch-mk-open-sel" markerWidth="16" markerHeight="16" refX="13.5" refY="8" orient="auto" markerUnits="userSpaceOnUse">
+                <path d="M2.5 3 13.5 8 2.5 13" fill="none" stroke="#4F46E5" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path>
+              </marker>
+            </defs>
+            <g id="archLinkRoot"></g>
+            <g id="archPreviewRoot"></g>
+          </svg>
+          <div class="node-pan arch-node-pan" id="archNodePan">
+            <div class="node-layer arch-node-layer" id="archNodeLayer"></div>
+          </div>
+          <div class="arch-label-editor" id="archLabelEditor" hidden>
+            <input id="archLabelInput" type="text" maxlength="80" placeholder="输入箭头文本…" autocomplete="off" spellcheck="false" aria-label="箭头文本">
+          </div>
+        </div>
+
+        <div class="mode-banner" id="archModeBanner" role="status" aria-live="polite">
+          <span class="mode-icon" id="archModeIcon"></span>
+          <span class="mode-text" id="archModeText"></span>
+          <button class="mode-cancel" id="archModeCancel" type="button">取消 <kbd>Esc</kbd></button>
+        </div>
+
+        <aside class="toolbar" id="archToolbar" aria-label="架构图工具">
+          <button class="tool-btn active" type="button" data-arch-tool="select" title="选择工具 (V)" aria-label="选择工具">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 3.8 18.6 12l-6.1 1.8-2.8 6.4L5 3.8z"></path>
+            </svg>
+            <span>选择</span>
+          </button>
+          <button class="tool-btn" type="button" data-arch-add="group" title="新建分组 (G)" aria-label="新建分组">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3.5" y="3.5" width="17" height="17" rx="2.5" stroke-dasharray="4 3"></rect>
+              <path d="M7 8.5h10M7 12h6"></path>
+            </svg>
+            <span>分组</span>
+          </button>
+          <div class="tool-sep"><span>连接</span></div>
+          <button class="tool-btn" type="button" data-arch-link="sync" title="调用 / 同步 (1)" aria-label="添加调用连线">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12h13"></path>
+              <path d="M15.5 7.8 21 12l-5.5 4.2z" fill="currentColor" stroke="none"></path>
+            </svg>
+            <span>调用</span>
+          </button>
+          <button class="tool-btn" type="button" data-arch-link="async" title="异步消息 (2)" aria-label="添加异步连线">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12h13" stroke-dasharray="3 2.5"></path>
+              <path d="m16 8 4 4-4 4"></path>
+            </svg>
+            <span>异步</span>
+          </button>
+          <button class="tool-btn" type="button" data-arch-link="data" title="数据流 (3)" aria-label="添加数据流连线">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12h13" stroke-dasharray="1.5 3"></path>
+              <path d="m16 8 4 4-4 4"></path>
+            </svg>
+            <span>数据流</span>
+          </button>
+        </aside>
+
+        <aside class="inspector arch-inspector" id="archInspector" aria-label="属性面板"></aside>
+
+        <div class="zoom-controls" aria-label="画布缩放">
+          <button class="zoom-btn" id="archZoomOut" type="button" title="缩小" aria-label="缩小">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 12h12"></path></svg>
+          </button>
+          <button class="zoom-value" id="archZoomReset" type="button" title="重置为 100%">100%</button>
+          <button class="zoom-btn" id="archZoomIn" type="button" title="放大" aria-label="放大">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 6v12M6 12h12"></path></svg>
+          </button>
+          <span class="zoom-divider"></span>
+          <button class="zoom-btn" id="archFitBtn" type="button" title="适应画布 (F)" aria-label="适应画布">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 4H5a1 1 0 0 0-1 1v4M15 4h4a1 1 0 0 1 1 1v4M9 20H5a1 1 0 0 1-1-1v-4M15 20h4a1 1 0 0 0 1-1v-4"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="canvas-hint" aria-hidden="true">
+          <span>拖动空白平移</span><span class="hint-dot">·</span>
+          <span>按住 Space 拖动分组平移</span><span class="hint-dot">·</span>
+          <span>双击空白新建组件</span>
+        </div>
+
+        <div class="toast" id="archToast" role="status" aria-live="polite">
+          <span id="archToastMessage"></span>
+          <button id="archToastAction" type="button" hidden></button>
+        </div>
+      </main>
     </div>
   </div>
 
   <input type="file" id="fileInput" accept="application/json,.json" hidden>
   <input type="file" id="seqFileInput" accept="application/json,.json" hidden>
+  <input type="file" id="archFileInput" accept="application/json,.json" hidden>
 
   <dialog class="confirm-dialog" id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
     <div class="confirm-card">
@@ -481,6 +687,24 @@
     </div>
   </dialog>
 
+  <dialog class="confirm-dialog" id="archConfirmDialog" aria-labelledby="archConfirmTitle" aria-describedby="archConfirmMessage">
+    <div class="confirm-card">
+      <div class="confirm-icon" id="archConfirmIcon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 8.5v4.5"></path>
+          <circle cx="12" cy="16.5" r=".8" fill="currentColor" stroke="none"></circle>
+          <path d="M10.3 4.3 3.1 17a2 2 0 0 0 1.7 3h14.4a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0z"></path>
+        </svg>
+      </div>
+      <h2 id="archConfirmTitle">确认操作</h2>
+      <p id="archConfirmMessage"></p>
+      <div class="confirm-actions">
+        <button class="btn ghost" id="archConfirmCancel" type="button">取消</button>
+        <button class="btn primary" id="archConfirmOk" type="button">确定</button>
+      </div>
+    </div>
+  </dialog>
+
   <dialog class="library-dialog" id="libraryDialog" aria-labelledby="libraryTitle">
     <div class="library-card">
       <header class="library-head">
@@ -498,6 +722,10 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
             <span>新建时序图</span>
           </button>
+          <button class="btn" type="button" data-library-new="architecture">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
+            <span>新建架构图</span>
+          </button>
           <button class="icon-btn" id="libraryClose" type="button" title="关闭" aria-label="关闭">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"></path></svg>
           </button>
@@ -509,6 +737,7 @@
           <button class="library-tab active" type="button" role="tab" data-library-filter="all" aria-selected="true">全部</button>
           <button class="library-tab" type="button" role="tab" data-library-filter="class" aria-selected="false">类图</button>
           <button class="library-tab" type="button" role="tab" data-library-filter="sequence" aria-selected="false">时序图</button>
+          <button class="library-tab" type="button" role="tab" data-library-filter="architecture" aria-selected="false">架构图</button>
         </div>
         <span class="library-count" id="libraryCount"></span>
       </div>
@@ -522,5 +751,6 @@
   <script src="library.js"></script>
   <script src="app.js"></script>
   <script src="sequence.js"></script>
+  <script src="architecture.js"></script>
 </body>
 </html>

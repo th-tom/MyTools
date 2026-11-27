@@ -3465,7 +3465,7 @@
      ------------------------------------------------------------------ */
 
   function onKeyDown(event) {
-    if (document.body.dataset.mode === 'sequence') return;
+    if (document.body.dataset.mode !== 'class') return;
     if (document.querySelector('dialog[open]')) return;
 
     if (event.key === 'Escape') {

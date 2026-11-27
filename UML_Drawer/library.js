@@ -6,8 +6,8 @@
   const LEGACY_CLASS_KEY = 'classo.uml.class-diagram.v1';
   const LEGACY_SEQUENCE_KEY = 'classo.uml.sequence-diagram.v1';
 
-  const KINDS = ['class', 'sequence'];
-  const KIND_LABEL = { class: '类图', sequence: '时序图' };
+  const KINDS = ['class', 'sequence', 'architecture'];
+  const KIND_LABEL = { class: '类图', sequence: '时序图', architecture: '架构图' };
 
   const THEMES = {
     slate: { accent: '#64748B', tint: '#F8FAFC' },
@@ -110,13 +110,19 @@
   }
 
   function defaultName(kind) {
-    return kind === 'sequence' ? '未命名时序图' : '未命名类图';
+    if (kind === 'sequence') return '未命名时序图';
+    if (kind === 'architecture') return '未命名架构图';
+    return '未命名类图';
   }
 
   function emptyData(kind) {
-    return kind === 'sequence'
-      ? { lifelines: [], messages: [] }
-      : { classes: [], relations: [] };
+    if (kind === 'sequence') return { lifelines: [], messages: [] };
+    if (kind === 'architecture') return { nodes: [], groups: [], links: [] };
+    return { classes: [], relations: [] };
+  }
+
+  function emptyActive() {
+    return Object.fromEntries(KINDS.map((kind) => [kind, null]));
   }
 
   function relativeTime(timestamp) {
@@ -155,7 +161,7 @@
 
     for (const source of Array.isArray(raw && raw.items) ? raw.items : []) {
       if (!source || typeof source !== 'object') continue;
-      const kind = source.kind === 'sequence' ? 'sequence' : (source.kind === 'class' ? 'class' : null);
+      const kind = KINDS.includes(source.kind) ? source.kind : null;
       if (!kind) continue;
 
       let id = typeof source.id === 'string' && source.id ? source.id : uid();
@@ -176,7 +182,7 @@
       });
     }
 
-    const active = { class: null, sequence: null };
+    const active = emptyActive();
     for (const kind of KINDS) {
       const wanted = raw && raw.active ? raw.active[kind] : null;
       if (typeof wanted === 'string' && items.some((item) => item.id === wanted && item.kind === kind)) {
@@ -204,7 +210,7 @@
 
   function migrateLegacy() {
     const items = [];
-    const active = { class: null, sequence: null };
+    const active = emptyActive();
 
     const classRaw = readJSON(LEGACY_CLASS_KEY);
     if (classRaw && typeof classRaw === 'object' && Array.isArray(classRaw.classes)) {
@@ -330,6 +336,10 @@
     } else if (item.kind === 'sequence') {
       if (!Array.isArray(parsed.data.lifelines)) return null;
       if (!Array.isArray(parsed.data.messages)) parsed.data.messages = [];
+    } else if (item.kind === 'architecture') {
+      if (!Array.isArray(parsed.data.nodes)) return null;
+      if (!Array.isArray(parsed.data.groups)) parsed.data.groups = [];
+      if (!Array.isArray(parsed.data.links)) parsed.data.links = [];
     } else {
       return null;
     }
@@ -633,6 +643,105 @@
     </svg>`;
   }
 
+  function architectureThumbnail(data) {
+    const nodes = Array.isArray(data.nodes) ? data.nodes : [];
+    const groups = Array.isArray(data.groups) ? data.groups : [];
+    const links = Array.isArray(data.links) ? data.links : [];
+    if (!nodes.length && !groups.length) return placeholderThumbnail('architecture');
+
+    const rects = [];
+    const byId = new Map();
+
+    for (const group of groups.slice(0, 12)) {
+      if (!group || typeof group !== 'object') continue;
+      const width = clamp(Number(group.width) || 360, 80, 4000);
+      const height = clamp(Number(group.height) || 240, 60, 3000);
+      const rect = {
+        id: group.id,
+        type: 'group',
+        x: Number.isFinite(Number(group.x)) ? Number(group.x) : 0,
+        y: Number.isFinite(Number(group.y)) ? Number(group.y) : 0,
+        width,
+        height,
+        color: themeFor(group.color)
+      };
+      rects.push(rect);
+      if (group.id) byId.set(group.id, rect);
+    }
+
+    for (const node of nodes.slice(0, 60)) {
+      if (!node || typeof node !== 'object') continue;
+      const width = clamp(Math.max(90, estimateTextWidth(node.name) + 44), 90, 210);
+      const height = 44;
+      const rect = {
+        id: node.id,
+        type: 'node',
+        x: Number.isFinite(Number(node.x)) ? Number(node.x) : 0,
+        y: Number.isFinite(Number(node.y)) ? Number(node.y) : 0,
+        width,
+        height,
+        color: themeFor(node.color)
+      };
+      rects.push(rect);
+      if (node.id) byId.set(node.id, rect);
+    }
+
+    if (!rects.length) return placeholderThumbnail('architecture');
+
+    const minX = Math.min(...rects.map((rect) => rect.x));
+    const minY = Math.min(...rects.map((rect) => rect.y));
+    const maxX = Math.max(...rects.map((rect) => rect.x + rect.width));
+    const maxY = Math.max(...rects.map((rect) => rect.y + rect.height));
+    const padding = 16;
+    const scale = Math.min(
+      (280 - padding * 2) / Math.max(1, maxX - minX),
+      (150 - padding * 2) / Math.max(1, maxY - minY),
+      1.15
+    );
+    const offsetX = (280 - (maxX - minX) * scale) / 2 - minX * scale;
+    const offsetY = (150 - (maxY - minY) * scale) / 2 - minY * scale;
+
+    const edges = links.slice(0, 100).map((link) => {
+      if (!link || typeof link !== 'object') return '';
+      const from = byId.get(link.from);
+      const to = byId.get(link.to);
+      if (!from || !to) return '';
+      const x1 = offsetX + (from.x + from.width / 2) * scale;
+      const y1 = offsetY + (from.y + from.height / 2) * scale;
+      const x2 = offsetX + (to.x + to.width / 2) * scale;
+      const y2 = offsetY + (to.y + to.height / 2) * scale;
+      const dashed = link.type === 'async' || link.type === 'data';
+      return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#A9B4C3" stroke-width="1" ${dashed ? 'stroke-dasharray="3 2.5"' : ''} opacity="0.9"></line>`;
+    }).join('');
+
+    const groupBoxes = rects.filter((rect) => rect.type === 'group').map((rect) => {
+      const x = offsetX + rect.x * scale;
+      const y = offsetY + rect.y * scale;
+      const width = Math.max(8, rect.width * scale);
+      const height = Math.max(8, rect.height * scale);
+      return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${width.toFixed(1)}" height="${height.toFixed(1)}" rx="5" fill="${rect.color.tint}" fill-opacity="0.55" stroke="${rect.color.accent}" stroke-opacity="0.4" stroke-width="1" stroke-dasharray="4 3"></rect>`;
+    }).join('');
+
+    const nodeBoxes = rects.filter((rect) => rect.type === 'node').map((rect) => {
+      const x = offsetX + rect.x * scale;
+      const y = offsetY + rect.y * scale;
+      const width = Math.max(6, rect.width * scale);
+      const height = Math.max(5, rect.height * scale);
+      const barHeight = Math.max(1.5, Math.min(3, 3 * scale));
+      return `<g>
+        <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${width.toFixed(1)}" height="${height.toFixed(1)}" rx="3" fill="${rect.color.tint}" stroke="${rect.color.accent}" stroke-opacity="0.55" stroke-width="1"></rect>
+        <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${width.toFixed(1)}" height="${barHeight.toFixed(1)}" rx="1.4" fill="${rect.color.accent}" opacity="0.85"></rect>
+      </g>`;
+    }).join('');
+
+    return `<svg class="library-thumb" viewBox="0 0 280 150" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <rect width="280" height="150" fill="#FBFCFE"></rect>
+      ${groupBoxes}
+      ${edges}
+      ${nodeBoxes}
+    </svg>`;
+  }
+
   /* ------------------------------------------------------------------
      Library UI
      ------------------------------------------------------------------ */
@@ -649,8 +758,8 @@
   }
 
   function flushCurrentEditor() {
-    const mode = document.body.dataset.mode === 'sequence' ? 'sequence' : 'class';
-    flushEditor(mode);
+    const mode = document.body.dataset.mode;
+    flushEditor(KINDS.includes(mode) ? mode : 'class');
   }
 
   function showStatus(message) {
@@ -685,9 +794,14 @@
       if (item.kind === 'class') {
         thumbnail = classThumbnail(stored.data);
         meta = `${stored.data.classes.length} 个元素 · ${stored.data.relations.length} 条关系`;
-      } else {
+      } else if (item.kind === 'sequence') {
         thumbnail = sequenceThumbnail(stored.data);
         meta = `${stored.data.lifelines.length} 个参与者 · ${stored.data.messages.length} 条消息`;
+      } else if (item.kind === 'architecture') {
+        thumbnail = architectureThumbnail(stored.data);
+        meta = `${stored.data.nodes.length} 个元素 · ${stored.data.groups.length} 个分组 · ${stored.data.links.length} 条连接`;
+      } else {
+        thumbnail = placeholderThumbnail(item.kind);
       }
     } else {
       thumbnail = placeholderThumbnail(item.kind);
@@ -746,12 +860,13 @@
 
     const items = list();
     const classCount = items.filter((item) => item.kind === 'class').length;
-    const sequenceCount = items.length - classCount;
+    const sequenceCount = items.filter((item) => item.kind === 'sequence').length;
+    const architectureCount = items.filter((item) => item.kind === 'architecture').length;
     const visibleItems = items.filter((item) => filter === 'all' || item.kind === filter);
 
     if (els.subtitle) {
       els.subtitle.textContent = storageOk
-        ? `${classCount} 张类图 · ${sequenceCount} 张时序图 · 所有内容自动保存在当前浏览器`
+        ? `${classCount} 张类图 · ${sequenceCount} 张时序图 · ${architectureCount} 张架构图 · 所有内容自动保存在当前浏览器`
         : '浏览器存储不可用，以下内容仅在本页面有效';
     }
     if (els.count) {

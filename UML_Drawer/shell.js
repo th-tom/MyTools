@@ -2,10 +2,17 @@
   'use strict';
 
   const MODE_KEY = 'classo.mode';
-  const classWorkspace = document.getElementById('classWorkspace');
-  const sequenceWorkspace = document.getElementById('sequenceWorkspace');
-  const classControls = document.getElementById('classControls');
-  const sequenceControls = document.getElementById('seqControls');
+  const MODES = ['class', 'sequence', 'architecture'];
+  const workspaces = {
+    class: document.getElementById('classWorkspace'),
+    sequence: document.getElementById('sequenceWorkspace'),
+    architecture: document.getElementById('architectureWorkspace')
+  };
+  const controls = {
+    class: document.getElementById('classControls'),
+    sequence: document.getElementById('seqControls'),
+    architecture: document.getElementById('archControls')
+  };
   const switchEl = document.querySelector('.mode-switch');
   const tabs = [...document.querySelectorAll('.mode-tab')];
 
@@ -13,7 +20,8 @@
 
   function readMode() {
     try {
-      return localStorage.getItem(MODE_KEY) === 'sequence' ? 'sequence' : 'class';
+      const stored = localStorage.getItem(MODE_KEY);
+      return MODES.includes(stored) ? stored : 'class';
     } catch (error) {
       return 'class';
     }
@@ -29,20 +37,24 @@
   }
 
   function setMode(mode, options = {}) {
-    const next = mode === 'sequence' ? 'sequence' : 'class';
+    const next = MODES.includes(mode) ? mode : 'class';
     if (next === current && !options.force) return;
 
     current = next;
-    const classActive = next === 'class';
-
     document.body.dataset.mode = next;
-    classWorkspace.classList.toggle('is-inactive', !classActive);
-    sequenceWorkspace.classList.toggle('is-inactive', classActive);
-    classWorkspace.setAttribute('aria-hidden', String(!classActive));
-    sequenceWorkspace.setAttribute('aria-hidden', String(classActive));
 
-    classControls.hidden = !classActive;
-    sequenceControls.hidden = classActive;
+    for (const key of MODES) {
+      const workspace = workspaces[key];
+      const active = key === next;
+
+      if (workspace) {
+        workspace.classList.toggle('is-inactive', !active);
+        workspace.setAttribute('aria-hidden', String(!active));
+      }
+      if (controls[key]) {
+        controls[key].hidden = !active;
+      }
+    }
 
     tabs.forEach((tab) => {
       const active = tab.dataset.mode === next;

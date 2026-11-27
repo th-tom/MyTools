@@ -2786,3 +2786,424 @@ select {
     transition-duration: 0.001ms !important;
   }
 }
+
+/* ------------------------------------------------------------
+   Architecture diagram
+   ------------------------------------------------------------ */
+
+.arch-canvas {
+  touch-action: none;
+}
+
+.arch-canvas.space-pan {
+  cursor: grab;
+}
+
+.arch-canvas.panning,
+.arch-canvas.panning .arch-node,
+.arch-canvas.panning .arch-group {
+  cursor: grabbing !important;
+}
+
+.arch-canvas.connect-mode,
+.arch-canvas.connect-mode .arch-node,
+.arch-canvas.connect-mode .arch-group {
+  cursor: crosshair;
+}
+
+.arch-group-pan {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+.arch-group-layer {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+.arch-group {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  border: 1.2px dashed color-mix(in srgb, var(--accent) 52%, transparent);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--tint) 78%, transparent);
+  cursor: grab;
+  pointer-events: auto;
+  user-select: none;
+  touch-action: none;
+  transition: border-color 0.16s, box-shadow 0.16s, background 0.16s;
+}
+
+.arch-group:hover {
+  border-color: color-mix(in srgb, var(--accent) 72%, transparent);
+  background: color-mix(in srgb, var(--tint) 88%, transparent);
+}
+
+.arch-group.selected {
+  z-index: 3;
+  border-style: solid;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 12%, transparent), 0 18px 40px -30px rgba(16, 24, 40, 0.4);
+}
+
+.arch-group.connect-source {
+  border-style: solid;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+.arch-group.dragging {
+  z-index: 5;
+  cursor: grabbing;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 10%, transparent), 0 26px 48px -28px rgba(16, 24, 40, 0.34);
+}
+
+.arch-group.drop-target {
+  border-style: solid;
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--tint) 96%, transparent);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 15%, transparent);
+}
+
+.arch-group-head {
+  display: flex;
+  height: 38px;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px;
+  pointer-events: none;
+}
+
+.arch-group-tag {
+  flex: none;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  line-height: 1.25;
+}
+
+.arch-group-name {
+  min-width: 0;
+  overflow: hidden;
+  color: #475467;
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.arch-group-count {
+  flex: none;
+  margin-left: auto;
+  color: color-mix(in srgb, var(--accent) 70%, #667085);
+  font-size: 9.5px;
+  font-weight: 550;
+  white-space: nowrap;
+}
+
+.arch-group-resize {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  display: none;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid var(--accent);
+  border-radius: 5px;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(16, 24, 40, 0.16);
+  cursor: nwse-resize;
+  pointer-events: auto;
+}
+
+.arch-group.selected .arch-group-resize {
+  display: block;
+}
+
+.arch-link-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 17;
+  pointer-events: stroke;
+  cursor: pointer;
+  vector-effect: non-scaling-stroke;
+}
+
+.arch-link-line {
+  fill: none;
+  stroke: #7c8a9e;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke 0.13s;
+}
+
+.arch-link-line.dashed {
+  stroke-dasharray: 7 5;
+}
+
+.arch-link-line.dotted {
+  stroke-dasharray: 2 5;
+  stroke-linecap: round;
+}
+
+.arch-link:hover .arch-link-line {
+  stroke: #536178;
+}
+
+.arch-link.selected .arch-link-line {
+  stroke: var(--accent);
+  stroke-width: 2.2;
+}
+
+.arch-link-label {
+  fill: #5b6b80;
+  stroke: #fff;
+  stroke-width: 5px;
+  paint-order: stroke;
+  font-family: var(--sans);
+  font-size: 11.5px;
+  font-weight: 580;
+  letter-spacing: 0.005em;
+  pointer-events: all;
+  cursor: pointer;
+}
+
+.arch-link.selected .arch-link-label {
+  fill: var(--accent);
+}
+
+.arch-label-editor {
+  position: absolute;
+  z-index: 12;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+}
+
+.arch-label-editor input {
+  width: 160px;
+  max-width: min(220px, 60vw);
+  height: 30px;
+  padding: 0 10px;
+  border: 1.5px solid var(--accent);
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 8px 20px rgba(16, 24, 40, 0.16), 0 0 0 3px rgba(79, 70, 229, 0.1);
+  color: #1d2433;
+  font-family: var(--sans);
+  font-size: 11.5px;
+  font-weight: 500;
+  outline: none;
+}
+
+.arch-label-editor input::placeholder {
+  color: #98a2b3;
+}
+
+.arch-node {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 14px;
+  border: 1px solid #dfe4ec;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: var(--shadow-card);
+  cursor: grab;
+  pointer-events: auto;
+  user-select: none;
+  touch-action: none;
+  transition: border-color 0.16s, box-shadow 0.16s;
+}
+
+.arch-node:hover {
+  border-color: #ccd4e0;
+  box-shadow: 0 4px 8px rgba(16, 24, 40, 0.045), 0 18px 32px -18px rgba(16, 24, 40, 0.24);
+}
+
+.arch-node.selected {
+  z-index: 5;
+  border-color: var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 10%, transparent), 0 16px 30px -18px rgba(16, 24, 40, 0.25);
+}
+
+.arch-node.connect-source {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 20%, transparent), 0 14px 28px -18px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+
+.arch-node.dragging {
+  z-index: 10;
+  cursor: grabbing;
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 8%, transparent), 0 26px 48px -20px rgba(16, 24, 40, 0.34);
+  transition: none;
+}
+
+.arch-node.element-type-external {
+  border-style: dashed;
+  border-color: #b6c0cd;
+}
+
+.arch-node.element-type-actor {
+  border-radius: 999px;
+  padding-left: 12px;
+}
+
+.arch-node.element-type-database .arch-node-icon,
+.arch-node.element-type-cache .arch-node-icon,
+.arch-node.element-type-queue .arch-node-icon {
+  border-radius: 11px;
+}
+
+.arch-node-icon {
+  display: inline-flex;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: var(--tint);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+.arch-node-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.arch-node-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.arch-node-name {
+  overflow: hidden;
+  color: #1d2433;
+  font-size: 13.5px;
+  font-weight: 650;
+  letter-spacing: -0.012em;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.arch-node.is-unnamed .arch-node-name {
+  color: #a3acba;
+  font-style: italic;
+  font-weight: 540;
+}
+
+.arch-node-desc {
+  overflow: hidden;
+  color: #7d899b;
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.arch-palette {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.arch-palette-btn {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 9px 4px 8px;
+  border: 1px solid #e8ebf0;
+  border-radius: 10px;
+  background: #fbfcfd;
+  color: #667085;
+  font-size: 10px;
+  font-weight: 560;
+  line-height: 1.1;
+  transition: border-color 0.14s, background 0.14s, color 0.14s, transform 0.14s;
+}
+
+.arch-palette-btn:hover {
+  border-color: #ccd4e0;
+  background: #fff;
+  color: #344054;
+  transform: translateY(-1px);
+}
+
+.arch-palette-icon {
+  display: inline-flex;
+  width: 26px;
+  height: 26px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: #f4f6f9;
+}
+
+.arch-palette-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.arch-inspector .stats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.arch-member-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.arch-member-pill {
+  max-width: 100%;
+  overflow: hidden;
+  padding: 3px 9px;
+  border: 1px solid #e7eaf0;
+  border-radius: 999px;
+  background: #fafbfc;
+  color: #667085;
+  font-size: 10.5px;
+  font-weight: 540;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 820px) {
+  #archFileMenuBtn span {
+    display: none;
+  }
+
+  #archFileMenuBtn {
+    width: 34px;
+    padding: 0;
+  }
+
+  #archFileMenuBtn .chevron {
+    display: none;
+  }
+}
